@@ -3,21 +3,25 @@
 <style>body{font-family:system-ui;background:#f3f4f6;margin:0}header{background:#fff;padding:14px;font-size:20px;font-weight:bold}h1{text-align:center}.wrap{max-width:1000px;margin:auto;padding:12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}.tool{background:#fff;border-radius:16px;padding:16px;text-align:center;cursor:pointer}.price{font-size:19px;font-weight:bold;direction:ltr}.sig{font-size:13px;line-height:1.9;direction:ltr}.buy{color:#16a34a}.sell{color:#dc2626}.wait{color:#d97706}iframe{width:100%;height:540px;border:0;border-radius:16px;margin-top:14px}.note{background:#fff7ed;padding:12px;border-radius:12px;margin-top:14px}</style></head><body>
 <header>📡 رادار السوق</header><h1>إشارات الفوركس والذهب والكريبتو</h1>
 <div class="wrap"><div class="grid" id="g"></div>
-<div class="note">⚠️ فريم 15 دقيقة، ما فيه إشارة إلا بعد إغلاق برا القمة أو القاع مع الترند. الذهب بالبطاقة تقريبي والدقيق بالشارت. للتجربة وليست توصية.</div>
+<div class="note">⚠️ فريم 15 دقيقة، ما فيه إشارة إلا بعد إغلاق برا القمة أو القاع مع الترند. الفوركس سعر فقط مؤقتاً. الذهب بالبطاقة تقريبي والدقيق بالشارت. للتجربة وليست توصية.</div>
 <iframe id="c"></iframe></div><script>
-const A=[["الذهب","PAXGUSDT","OANDA:XAUUSD",2],["بيتكوين","BTCUSDT","BINANCE:BTCUSDT",0],["إيثريوم","ETHUSDT","BINANCE:ETHUSDT",0],["سولانا","SOLUSDT","BINANCE:SOLUSDT",2],["EUR/USD","EURUSDT","FX:EURUSD",5],["GBP/USD","GBPUSDT","FX:GBPUSD",5]];
+const A=[["الذهب","PAXGUSDT","OANDA:XAUUSD",2],["بيتكوين","BTCUSDT","BINANCE:BTCUSDT",0],["إيثريوم","ETHUSDT","BINANCE:ETHUSDT",0],["سولانا","SOLUSDT","BINANCE:SOLUSDT",2],["EUR/USD","","FX:EURUSD",5],["GBP/USD","","FX:GBPUSD",5]];
 A.forEach((a,k)=>g.innerHTML+=`<div class="tool" onclick="show(${k})"><b>${a[0]}</b><div class="price" id="p${k}">...</div><div class="sig" id="s${k}">تحليل...</div></div>`);
+const P=k=>document.getElementById("p"+k),S=k=>document.getElementById("s"+k);
 function ema(v){let e=v[0];for(let x of v)e=x*.04+e*.96;return e}
 async function one(k){let a=A[k],d=a[3];
 let c=await(await fetch("https://api.binance.com/api/v3/klines?symbol="+a[1]+"&interval=15m&limit=80")).json();
-let cl=c.slice(0,-1),close=+cl.at(-1)[4],prev=cl.slice(-21,-1);
-let hi=Math.max(...prev.map(x=>+x[2])),lo=Math.min(...prev.map(x=>+x[3])),tr=ema(cl.map(x=>+x[4]));
-p(k).textContent=(+c.at(-1)[4]).toFixed(d);let h;
-if(close>hi&&close>tr)h=`<span class="buy">▲ شراء BOS</span><br>دخول ${close.toFixed(d)}<br><span class="sell">وقف ${lo.toFixed(d)}</span><br><span class="buy">هدف ${(close+(close-lo)*1.5).toFixed(d)}</span>`;
-else if(close<lo&&close<tr)h=`<span class="sell">▼ بيع BOS</span><br>دخول ${close.toFixed(d)}<br><span class="sell">وقف ${hi.toFixed(d)}</span><br><span class="buy">هدف ${(close-(hi-close)*1.5).toFixed(d)}</span>`;
+let cl=c.slice(0,-1),close=+cl.at(-1)[4],price=+c.at(-1)[4],prev=cl.slice(-11,-1),near=cl.slice(-6,-1);
+let hi=Math.max(...prev.map(x=>+x[2])),lo=Math.min(...prev.map(x=>+x[3]));
+let shi=Math.max(...near.map(x=>+x[2])),slo=Math.min(...near.map(x=>+x[3])),tr=ema(cl.map(x=>+x[4]));
+P(k).textContent=price.toFixed(d);let h,far=Math.abs(close-price)/price>.003;
+if(!far&&close>hi&&close>tr)h=`<span class="buy">▲ شراء BOS</span><br>دخول ${close.toFixed(d)}<br><span class="sell">وقف ${slo.toFixed(d)}</span><br><span class="buy">هدف ${(close+(close-slo)*1.5).toFixed(d)}</span>`;
+else if(!far&&close<lo&&close<tr)h=`<span class="sell">▼ بيع BOS</span><br>دخول ${close.toFixed(d)}<br><span class="sell">وقف ${shi.toFixed(d)}</span><br><span class="buy">هدف ${(close-(shi-close)*1.5).toFixed(d)}</span>`;
 else h=`<span class="wait">⏳ انتظار كسر</span><br>فوق ${hi.toFixed(d)} شراء<br>تحت ${lo.toFixed(d)} بيع`;
-s(k).innerHTML=h}
-function p(k){return document.getElementById("p"+k)}function s(k){return document.getElementById("s"+k)}
-async function load(){for(let k=0;k<6;k++)try{await one(k)}catch(e){s(k).textContent="خطأ"}}
+S(k).innerHTML=h}
+async function fx(){let r=await(await fetch("https://open.er-api.com/v6/latest/USD")).json();
+P(4).textContent=(1/r.rates.EUR).toFixed(5);P(5).textContent=(1/r.rates.GBP).toFixed(5);
+S(4).innerHTML=S(5).innerHTML='<span class="wait">⏳ سعر فقط، التحليل قريباً</span>'}
+async function load(){for(let k=0;k<4;k++)try{await one(k)}catch(e){S(k).textContent="خطأ"}try{await fx()}catch(e){}}
 function show(k){c.src="https://www.tradingview.com/widgetembed/?symbol="+encodeURIComponent(A[k][2])+"&interval=15&theme=light&locale=ar"}
 load();setInterval(load,60000);show(0);</script></body></html>
