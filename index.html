@@ -44,4 +44,13 @@ function isForexOpen(){
 if(!isForexOpen()){
   alert('السوق مغلق - العملات الرئيسية والذهب تفتح الاثنين، الكريبتو فقط شغال');
 }
-</script>/body></html>
+</script><script>
+setInterval(function(){
+  if(!isForexOpen()){
+    [0,4,5].forEach(function(k){
+      var e=document.getElementById('s'+k);
+      if(e)e.innerHTML='🔒 مغلق<br>يفتح الاثنين';
+    });
+  }
+},1000);
+</script>body></html>
