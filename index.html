@@ -1,22 +1,26 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>رادار السوق</title>
-<style>body{font-family:system-ui;background:#f3f4f6;margin:0}header{background:#fff;padding:14px;font-size:20px;font-weight:bold}h1{text-align:center}.wrap{max-width:1000px;margin:auto;padding:12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}.tool{background:#fff;border-radius:16px;padding:16px;text-align:center;cursor:pointer}.price{font-size:19px;font-weight:bold;direction:ltr}.sig{font-size:13px;line-height:1.9;direction:ltr}.buy{color:#16a34a}.sell{color:#dc2626}.wait{color:#d97706}iframe{width:100%;height:540px;border:0;border-radius:16px;margin-top:14px}.note{background:#fff7ed;padding:12px;border-radius:12px;margin-top:14px}</style></head><body>
+<style>body{font-family:system-ui;background:#f3f4f6;margin:0}header{background:#fff;padding:14px;font-size:20px;font-weight:bold}h1{text-align:center}.wrap{max-width:1000px;margin:auto;padding:12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}.tool{background:#fff;border-radius:16px;padding:16px;text-align:center;cursor:pointer}.price{font-size:19px;font-weight:bold;direction:ltr}.sig{font-size:13px;line-height:1.9;direction:ltr}.buy{color:#16a34a}.sell{color:#dc2626}.wait{color:#d97706}iframe{width:100%;height:540px;border:0;border-radius:16px;margin-top:14px}.note{background:#fff7ed;padding:12px;border-radius:12px;margin-top:14px}button{display:block;margin:0 auto 14px;padding:12px 22px;font-size:16px;border:0;border-radius:12px;background:#2563eb;color:#fff}</style></head><body>
 <header>📡 رادار السوق</header><h1>إشارات الفوركس والذهب والكريبتو</h1>
-<div class="wrap"><div class="grid" id="g"></div>
-<div class="note">⚠️ فريم 15 دقيقة، ما فيه إشارة إلا بعد إغلاق برا القمة أو القاع مع الترند. الذهب بالبطاقة تقريبي والدقيق بالشارت. للتجربة وليست توصية.</div>
+<div class="wrap"><button onclick="ask()">🔔 فعّل التنبيه</button><div class="grid" id="g"></div>
+<div class="note">⚠️ فريم 15 دقيقة، ما فيه إشارة إلا بعد إغلاق برا القمة أو القاع مع الترند. التنبيه يشتغل وصفحة الموقع مفتوحة. الذهب بالبطاقة تقريبي والدقيق بالشارت. للتجربة وليست توصية.</div>
 <iframe id="c"></iframe></div><script>
-const KEY=`a2843be658e1499d979255be7568d6bb
+const KEY=`5dc155e3538443beb844a7f463ccfcd5
 `;
 const A=[["الذهب","PAXGUSDT","OANDA:XAUUSD",2],["بيتكوين","BTCUSDT","BINANCE:BTCUSDT",0],["إيثريوم","ETHUSDT","BINANCE:ETHUSDT",0],["سولانا","SOLUSDT","BINANCE:SOLUSDT",2],["EUR/USD","EUR/USD","FX:EURUSD",5],["GBP/USD","GBP/USD","FX:GBPUSD",5]];
 A.forEach((a,k)=>g.innerHTML+=`<div class="tool" onclick="show(${k})"><b>${a[0]}</b><div class="price" id="p${k}">...</div><div class="sig" id="s${k}">تحليل...</div></div>`);
-const P=k=>document.getElementById("p"+k),S=k=>document.getElementById("s"+k);
+const P=k=>document.getElementById("p"+k),S=k=>document.getElementById("s"+k),seen={};
+async function ask(){let r=await Notification.requestPermission();alert(r=="granted"?"تم تفعيل التنبيه ✅":"ما تفعل، اسمح بالإشعارات من إعدادات المتصفح")}
+function tell(k,side,close,stop,tgt){let id=k+side+close;if(seen[id])return;seen[id]=1;
+if(Notification.permission=="granted")new Notification(side+" "+A[k][0],{body:"دخول "+close+" وقف "+stop+" هدف "+tgt});
+navigator.vibrate&&navigator.vibrate([200,100,200])}
 function ema(v){let e=v[0];for(let x of v)e=x*.04+e*.96;return e}
 function calc(k,cl,price){let a=A[k],d=a[3],close=cl.at(-1)[2],prev=cl.slice(-11,-1),near=cl.slice(-6,-1);
 let hi=Math.max(...prev.map(x=>x[0])),lo=Math.min(...prev.map(x=>x[1]));
 let shi=Math.max(...near.map(x=>x[0])),slo=Math.min(...near.map(x=>x[1])),tr=ema(cl.map(x=>x[2]));
 P(k).textContent=price.toFixed(d);let h,far=Math.abs(close-price)/price>.003;
-if(!far&&close>hi&&close>tr)h=`<span class="buy">▲ شراء BOS</span><br>دخول ${close.toFixed(d)}<br><span class="sell">وقف ${slo.toFixed(d)}</span><br><span class="buy">هدف ${(close+(close-slo)*1.5).toFixed(d)}</span>`;
-else if(!far&&close<lo&&close<tr)h=`<span class="sell">▼ بيع BOS</span><br>دخول ${close.toFixed(d)}<br><span class="sell">وقف ${shi.toFixed(d)}</span><br><span class="buy">هدف ${(close-(shi-close)*1.5).toFixed(d)}</span>`;
+if(!far&&close>hi&&close>tr){let t=close+(close-slo)*1.5;h=`<span class="buy">▲ شراء BOS</span><br>دخول ${close.toFixed(d)}<br><span class="sell">وقف ${slo.toFixed(d)}</span><br><span class="buy">هدف ${t.toFixed(d)}</span>`;tell(k,"🟢 شراء BOS",close.toFixed(d),slo.toFixed(d),t.toFixed(d))}
+else if(!far&&close<lo&&close<tr){let t=close-(shi-close)*1.5;h=`<span class="sell">▼ بيع BOS</span><br>دخول ${close.toFixed(d)}<br><span class="sell">وقف ${shi.toFixed(d)}</span><br><span class="buy">هدف ${t.toFixed(d)}</span>`;tell(k,"🔴 بيع BOS",close.toFixed(d),shi.toFixed(d),t.toFixed(d))}
 else h=`<span class="wait">⏳ انتظار كسر</span><br>فوق ${hi.toFixed(d)} شراء<br>تحت ${lo.toFixed(d)} بيع`;
 S(k).innerHTML=h}
 async function one(k){let a=A[k];
