@@ -33,4 +33,15 @@ calc(k,v.slice(0,-1),v.at(-1)[2])}
 async function load(){for(let k=0;k<4;k++)try{await one(k)}catch(e){S(k).textContent="خطأ"}
 for(let k=4;k<6;k++)try{await fx(k)}catch(e){S(k).textContent="خطأ مفتاح"}}
 function show(k){c.src="https://www.tradingview.com/widgetembed/?symbol="+encodeURIComponent(A[k][2])+"&interval=15&theme=light&locale=ar"}
-load();setInterval(load,300000);show(0);</script></body></html>
+load();setInterval(load,300000);show(0);</script><script>
+function isForexOpen(){
+  const n=new Date(),d=n.getUTCDay(),h=n.getUTCHours();
+  if(d===6)return false;
+  if(d===0&&h<22)return false;
+  if(d===5&&h>=22)return false;
+  return true;
+}
+if(!isForexOpen()){
+  alert('السوق مغلق - العملات الرئيسية والذهب تفتح الاثنين، الكريبتو فقط شغال');
+}
+</script>/body></html>
